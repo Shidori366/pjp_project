@@ -75,6 +75,8 @@ public class TypeCheckVisitor extends PjpLangBaseVisitor<Type> {
 
     @Override
     public Type visitBlock(PjpLangParser.BlockContext ctx) {
+        ctx.statement().forEach(this::visit);
+
         return Type.VOID;
     }
 
@@ -91,12 +93,19 @@ public class TypeCheckVisitor extends PjpLangBaseVisitor<Type> {
             return Type.ERROR;
         }
 
+        visit(ctx.statement(0));
+
+        if (ctx.ELSE_KEYWORD() != null) {
+            visit(ctx.statement(1));
+        }
+
         return Type.VOID;
     }
 
     @Override
     public Type visitWhile(PjpLangParser.WhileContext ctx) {
         Type conditionType = visit(ctx.expr());
+        visit(ctx.statement());
 
         if (conditionType == Type.ERROR) {
             return Type.ERROR;
