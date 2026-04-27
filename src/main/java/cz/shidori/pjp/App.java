@@ -19,16 +19,21 @@ public class App {
             PjpLangParser parser = new PjpLangParser(commonTokenStream);
             ParseTree parseTree = parser.program();
 
-//            TypeCheckVisitor visitor = new TypeCheckVisitor();
-//            visitor.visit(parseTree);
+            TypeCheckVisitor visitor = new TypeCheckVisitor();
+            visitor.visit(parseTree);
+            int errorCount = ErrorStorage.getCount();
             ErrorStorage.printAndClear();
+
+            if (errorCount > 0) {
+                return;
+            }
 
             System.out.println("CODE ------------------------------------");
 
-//            CodeGeneratorVisitor codeGeneratorVisitor = new CodeGeneratorVisitor(visitor.getSymbolTable(), visitor.getTypes());
-//            String result = codeGeneratorVisitor.visit(parseTree);
+            CodeGenerator codeGeneratorVisitor = new CodeGenerator(visitor.getSymbolTable(), visitor.getTypes());
+            String result = codeGeneratorVisitor.visit(parseTree);
 
-//            System.out.println(result);
+            System.out.println(result);
 
         } catch (IOException ignored) {
 
