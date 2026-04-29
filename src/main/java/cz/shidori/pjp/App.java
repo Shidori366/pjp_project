@@ -17,11 +17,12 @@ public class App {
             PjpLangLexer lexer = new PjpLangLexer(charStream);
             CommonTokenStream commonTokenStream = new CommonTokenStream(lexer);
             PjpLangParser parser = new PjpLangParser(commonTokenStream);
-            ParseTree parseTree = parser.program();
 
             parser.removeErrorListeners();
             CustomErrorListener errorListener = new CustomErrorListener();
             parser.addErrorListener(errorListener);
+
+            ParseTree parseTree = parser.program();
 
             if (errorListener.getSyntaxErrorCount() > 0) {
                 return;
