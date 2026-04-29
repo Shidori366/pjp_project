@@ -12,6 +12,7 @@ statement
     | '{' statement* '}'                                            # block
     | IF_KEYWORD '(' expr ')' statement (ELSE_KEYWORD statement)?   # ifelse
     | WHILE_KEYWORD '(' expr ')' statement                          # while
+    | FOR_KEYWORD '(' expr SEMI expr SEMI expr ')' statement        # for
     ;
 
 expr
@@ -44,6 +45,7 @@ WRITE_KEYWORD: 'write' ;
 IF_KEYWORD: 'if' ;
 ELSE_KEYWORD: 'else' ;
 WHILE_KEYWORD: 'while' ;
+FOR_KEYWORD: 'for' ;
 
 INT_KEYWORD : 'int';
 FLOAT_KEYWORD : 'float';

@@ -120,6 +120,22 @@ public class TypeCheckVisitor extends PjpLangBaseVisitor<Type> {
     }
 
     @Override
+    public Type visitFor(PjpLangParser.ForContext ctx) {
+        visit(ctx.expr(0));
+        Type condition = visit(ctx.expr(1));
+        visit(ctx.expr(2));
+
+        if (condition != Type.BOOL) {
+            ErrorStorage.reportError(ctx.FOR_KEYWORD().getSymbol(), "Condition in for statement must be of type bool");
+            return Type.ERROR;
+        }
+
+        visit(ctx.statement());
+
+        return Type.VOID;
+    }
+
+    @Override
     public Type visitMulDivMod(PjpLangParser.MulDivModContext ctx) {
         Type left = visit(ctx.expr(0));
         Type right = visit(ctx.expr(1));

@@ -142,6 +142,26 @@ public class CodeGenerator extends PjpLangBaseVisitor<String> {
     }
 
     @Override
+    public String visitFor(PjpLangParser.ForContext ctx) {
+        StringBuilder stringBuilder = new StringBuilder();
+        int loopLabel = getNextLabel();
+        int endLabel = getNextLabel();
+
+        stringBuilder.append(visit(ctx.expr(0)));
+        stringBuilder.append("pop\n");
+        stringBuilder.append("label ").append(loopLabel).append('\n');
+        stringBuilder.append(visit(ctx.expr(1)));
+        stringBuilder.append("fjmp ").append(endLabel).append('\n');
+        stringBuilder.append(visit(ctx.statement()));
+        stringBuilder.append(visit(ctx.expr(2)));
+        stringBuilder.append("pop\n");
+        stringBuilder.append("jmp ").append(loopLabel).append('\n');
+        stringBuilder.append("label ").append(endLabel).append('\n');
+
+        return stringBuilder.toString();
+    }
+
+    @Override
     public String visitMulDivMod(PjpLangParser.MulDivModContext ctx) {
         StringBuilder stringBuilder = new StringBuilder();
         Type left = types.get(ctx.expr(0));
