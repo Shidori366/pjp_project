@@ -32,8 +32,20 @@ public class TypeCheckVisitor extends PjpLangBaseVisitor<Type> {
 
     @Override
     public Type visitDeclaration(PjpLangParser.DeclarationContext ctx) {
-        ctx.IDENTIFIER().forEach(id -> {
-            symbolTable.add(id.getSymbol(), visit(ctx.primitiveType()));
+        Type primitiveType = visit(ctx.primitiveType());
+        ctx.id_decl().forEach(idDecl -> {
+            if (idDecl.expr() != null) {
+                Type indexingType = visit(idDecl.expr());
+                if (indexingType != Type.INT) {
+                    ErrorStorage.reportError(idDecl.IDENTIFIER().getSymbol(), "Indexing type can only be int");
+                }
+
+                Type arrayType = Type.primitiveTypeToArray(primitiveType);
+                symbolTable.add(idDecl.IDENTIFIER().getSymbol(), arrayType);
+                return;
+            }
+
+            symbolTable.add(idDecl.IDENTIFIER().getSymbol(), primitiveType);
         });
 
         return Type.VOID;
@@ -211,7 +223,7 @@ public class TypeCheckVisitor extends PjpLangBaseVisitor<Type> {
     @Override
     public Type visitAssignment(PjpLangParser.AssignmentContext ctx) {
         Type right = visit(ctx.expr());
-        Type idType = symbolTable.get(ctx.IDENTIFIER().getSymbol());
+        Type idType = symbolTable.get(ctx.id_decl().IDENTIFIER().getSymbol());
 
         if (idType == Type.ERROR || right == Type.ERROR) {
             return Type.ERROR;
@@ -219,6 +231,23 @@ public class TypeCheckVisitor extends PjpLangBaseVisitor<Type> {
 
         if (idType == Type.FLOAT && right == Type.INT) {
             right = Type.FLOAT;
+        }
+
+        if (ctx.id_decl().expr() != null) {
+            Type indexingType = visit(ctx.id_decl().expr());
+            if (indexingType != Type.INT) {
+                ErrorStorage.reportError(ctx.ASSIGN().getSymbol(), "Indexing can only be done using int");
+                return Type.ERROR;
+            }
+
+            Type arrayPrimitive = Type.arrayTypeToPrimitive(idType);
+            if (right != arrayPrimitive) {
+                ErrorStorage.reportError(ctx.ASSIGN().getSymbol(), "Wrong type for array assignment");
+                return Type.ERROR;
+            }
+
+            types.put(ctx, arrayPrimitive);
+            return arrayPrimitive;
         }
 
         if (idType != right) {
@@ -335,7 +364,20 @@ public class TypeCheckVisitor extends PjpLangBaseVisitor<Type> {
 
     @Override
     public Type visitId(PjpLangParser.IdContext ctx) {
-        Type t = symbolTable.get(ctx.IDENTIFIER().getSymbol());
+        Type t = symbolTable.get(ctx.id_decl().IDENTIFIER().getSymbol());
+
+        if (ctx.id_decl().expr() != null) {
+            Type index = visit(ctx.id_decl().expr());
+            if (index != Type.INT) {
+                ErrorStorage.reportError(ctx.id_decl().IDENTIFIER().getSymbol(), "Index must be of type int");
+                return Type.ERROR;
+            }
+
+            Type returnType = Type.arrayTypeToPrimitive(t);
+            types.put(ctx, returnType);
+            return returnType;
+        }
+
         types.put(ctx, t);
         return t;
     }
@@ -343,7 +385,7 @@ public class TypeCheckVisitor extends PjpLangBaseVisitor<Type> {
     @Override
     public Type visitPrimitiveType(PjpLangParser.PrimitiveTypeContext ctx) {
         if (ctx.type.getType() == PjpLangParser.INT_KEYWORD) {
-             return Type.INT;
+            return Type.INT;
         } else if (ctx.type.getType() == PjpLangParser.FLOAT_KEYWORD) {
             return Type.FLOAT;
         } else if (ctx.type.getType() == PjpLangParser.BOOL_KEYWORD) {

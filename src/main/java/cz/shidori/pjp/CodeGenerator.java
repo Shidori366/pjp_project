@@ -36,19 +36,24 @@ public class CodeGenerator extends PjpLangBaseVisitor<String> {
     public String visitDeclaration(PjpLangParser.DeclarationContext ctx) {
         StringBuilder stringBuilder = new StringBuilder();
 
-        ctx.IDENTIFIER().forEach(id -> {
-            Type type = symbolTable.get(id.getSymbol());
-            if (type == Type.INT) {
-                stringBuilder.append("push I 0\n");
-            } else if (type == Type.FLOAT) {
-                stringBuilder.append("push F 0.0\n");
-            } else if (type == Type.STRING) {
-                stringBuilder.append("push S \"\"\n");
+        ctx.id_decl().forEach(idDecl -> {
+            Type type = symbolTable.get(idDecl.IDENTIFIER().getSymbol());
+            if (Type.isArrayType(type)) {
+                stringBuilder.append(visit(idDecl.expr()));
+                stringBuilder.append("createarr ").append(Type.arrayTypeToPrimitiveString(type)).append('\n');
             } else {
-                stringBuilder.append("push B false\n");
+                if (type == Type.INT) {
+                    stringBuilder.append("push I 0\n");
+                } else if (type == Type.FLOAT) {
+                    stringBuilder.append("push F 0.0\n");
+                } else if (type == Type.STRING) {
+                    stringBuilder.append("push S \"\"\n");
+                } else {
+                    stringBuilder.append("push B false\n");
+                }
             }
 
-            stringBuilder.append("save ").append(id.getSymbol().getText()).append("\n");
+            stringBuilder.append("save ").append(idDecl.IDENTIFIER().getSymbol().getText()).append("\n");
         });
 
         return stringBuilder.toString();
@@ -227,7 +232,7 @@ public class CodeGenerator extends PjpLangBaseVisitor<String> {
     @Override
     public String visitAssignment(PjpLangParser.AssignmentContext ctx) {
         StringBuilder stringBuilder = new StringBuilder();
-        Type idType = symbolTable.get(ctx.IDENTIFIER().getSymbol());
+        Type idType = symbolTable.get(ctx.id_decl().IDENTIFIER().getSymbol());
         Type exprType = types.get(ctx.expr());
 
         stringBuilder.append(visit(ctx.expr()));
@@ -236,8 +241,15 @@ public class CodeGenerator extends PjpLangBaseVisitor<String> {
             stringBuilder.append("itof").append('\n');
         }
 
-        stringBuilder.append("save ").append(ctx.IDENTIFIER().getText()).append('\n');
-        stringBuilder.append("load ").append(ctx.IDENTIFIER().getText()).append('\n');
+        if (ctx.id_decl().expr() != null) {
+            stringBuilder.append(visit(ctx.id_decl().expr()));
+            stringBuilder.append("arraysave ").append(ctx.id_decl().IDENTIFIER().getText()).append(' ')
+                    .append(Type.arrayTypeToPrimitiveString(idType)).append('\n');
+        } else {
+            stringBuilder.append("save ").append(ctx.id_decl().IDENTIFIER().getText()).append('\n');
+            stringBuilder.append("load ").append(ctx.id_decl().IDENTIFIER().getText()).append('\n');
+        }
+
 
         return stringBuilder.toString();
     }
@@ -327,7 +339,14 @@ public class CodeGenerator extends PjpLangBaseVisitor<String> {
 
     @Override
     public String visitId(PjpLangParser.IdContext ctx) {
-        return "load " + ctx.IDENTIFIER().getText() + '\n';
+        Type t = symbolTable.get(ctx.id_decl().IDENTIFIER().getSymbol());
+
+        if (ctx.id_decl().expr() != null) {
+            return visit(ctx.id_decl().expr()) + "arrayload " + ctx.id_decl().IDENTIFIER().getText()
+                    + " " + Type.arrayTypeToPrimitiveString(t) + '\n';
+        }
+
+        return "load " + ctx.id_decl().IDENTIFIER().getText() + '\n';
     }
 
     @Override

@@ -4,32 +4,36 @@ program
     : statement+ EOF ;
 
 statement
-    : SEMI                                                          # empty
-    | primitiveType IDENTIFIER (COMMA IDENTIFIER)* SEMI             # declaration
-    | expr SEMI                                                     # expression
-    | READ_KEYWORD IDENTIFIER (COMMA IDENTIFIER)* SEMI              # read
-    | WRITE_KEYWORD expr (COMMA expr)* SEMI                         # write
-    | '{' statement* '}'                                            # block
-    | IF_KEYWORD '(' expr ')' statement (ELSE_KEYWORD statement)?   # ifelse
-    | WHILE_KEYWORD '(' expr ')' statement                          # while
+    : SEMI                                                                                  # empty
+    | primitiveType id_decl (COMMA id_decl)* SEMI                                           # declaration
+    | expr SEMI                                                                             # expression
+    | READ_KEYWORD IDENTIFIER (COMMA IDENTIFIER)* SEMI                                      # read
+    | WRITE_KEYWORD expr (COMMA expr)* SEMI                                                 # write
+    | '{' statement* '}'                                                                    # block
+    | IF_KEYWORD '(' expr ')' statement (ELSE_KEYWORD statement)?                           # ifelse
+    | WHILE_KEYWORD '(' expr ')' statement                                                  # while
+    ;
+
+id_decl
+    : IDENTIFIER ('[' expr ']')?
     ;
 
 expr
-    : SUB expr                                # unaryMinus
-    | NOT expr                                # not
-    | expr op=(MUL | DIV | MOD) expr          # mulDivMod
-    | expr op=(ADD | SUB | CONCAT) expr       # addSubCon
-    | expr RELATIONAL expr                    # rel
-    | expr COMPARISON expr                    # com
-    | expr AND expr                           # and
-    | expr OR expr                            # or
-    | <assoc=right> IDENTIFIER ASSIGN expr    # assignment
-    | '(' expr ')'                            # parens
-    | INT                                     # int
-    | FLOAT                                   # float
-    | BOOL                                    # bool
-    | STRING                                  # string
-    | IDENTIFIER                              # id
+    : SUB expr                                                  # unaryMinus
+    | NOT expr                                                  # not
+    | expr op=(MUL | DIV | MOD) expr                            # mulDivMod
+    | expr op=(ADD | SUB | CONCAT) expr                         # addSubCon
+    | expr RELATIONAL expr                                      # rel
+    | expr COMPARISON expr                                      # com
+    | expr AND expr                                             # and
+    | expr OR expr                                              # or
+    | <assoc=right> id_decl ASSIGN expr                         # assignment
+    | '(' expr ')'                                              # parens
+    | INT                                                       # int
+    | FLOAT                                                     # float
+    | BOOL                                                      # bool
+    | STRING                                                    # string
+    | id_decl                                                   # id
     ;
 
 primitiveType

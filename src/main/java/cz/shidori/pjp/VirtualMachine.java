@@ -154,6 +154,34 @@ public class VirtualMachine {
                     i = labels.get(label);
                     continue;
                 }
+            } else if (parts[0].equals("createarr")) {
+                int size = (int) stack.pop();
+                switch (parts[1]) {
+                    case "I" -> stack.push(new int[size]);
+                    case "F" -> stack.push(new float[size]);
+                    case "S" -> stack.push(new String[size]);
+                    case "B" -> stack.push(new boolean[size]);
+                }
+            } else if (parts[0].equals("arraysave")) {
+                int index = (int) stack.pop();
+                Object val = stack.pop();
+
+                switch (parts[2]) {
+                    case "I" -> ((int[]) variables.get(parts[1]))[index] = (int) val;
+                    case "F" -> ((float[]) variables.get(parts[1]))[index] = (float) val;
+                    case "S" -> ((String[]) variables.get(parts[1]))[index] = (String) val;
+                    case "B" -> ((boolean[]) variables.get(parts[1]))[index] = (boolean) val;
+                }
+                stack.push(val);
+            } else if (parts[0].equals("arrayload")) {
+                int index = (int) stack.pop();
+
+                switch (parts[2]) {
+                    case "I" -> stack.push(((int[])variables.get(parts[1]))[index]);
+                    case "F" -> stack.push(((float[])variables.get(parts[1]))[index]);
+                    case "S" -> stack.push(((String[])variables.get(parts[1]))[index]);
+                    case "B" -> stack.push(((boolean[])variables.get(parts[1]))[index]);
+                }
             }
 
             ++i;
