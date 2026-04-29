@@ -348,9 +348,33 @@ public class TypeCheckVisitor extends PjpLangBaseVisitor<Type> {
             return Type.FLOAT;
         } else if (ctx.type.getType() == PjpLangParser.BOOL_KEYWORD) {
             return Type.BOOL;
+        } else if (ctx.type.getType() == PjpLangParser.FILE_KEYWORD) {
+            return Type.FILE;
         }
 
         return Type.STRING;
+    }
+
+    @Override
+    public Type visitFopen(PjpLangParser.FopenContext ctx) {
+        return Type.VOID;
+    }
+
+    @Override
+    public Type visitFwrite(PjpLangParser.FwriteContext ctx) {
+        boolean error = false;
+
+        for (PjpLangParser.ExprContext e : ctx.expr()) {
+            if (visit(e) == Type.ERROR) {
+                error = true;
+            }
+        }
+
+        if (error) {
+            return Type.ERROR;
+        }
+
+        return Type.VOID;
     }
 
     public SymbolTable getSymbolTable() {
@@ -360,4 +384,5 @@ public class TypeCheckVisitor extends PjpLangBaseVisitor<Type> {
     public Map<ParseTree, Type> getTypes() {
         return types;
     }
+
 }

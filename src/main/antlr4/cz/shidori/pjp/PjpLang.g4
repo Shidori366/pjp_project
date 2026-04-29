@@ -12,6 +12,8 @@ statement
     | '{' statement* '}'                                            # block
     | IF_KEYWORD '(' expr ')' statement (ELSE_KEYWORD statement)?   # ifelse
     | WHILE_KEYWORD '(' expr ')' statement                          # while
+    | FOPEN_KEYWORD IDENTIFIER STRING                               # fopen
+    | FWRITE_KEYWORD IDENTIFIER expr (COMMA expr)* SEMI             # fwrite
     ;
 
 expr
@@ -37,6 +39,7 @@ primitiveType
     | type=FLOAT_KEYWORD
     | type=BOOL_KEYWORD
     | type=STRING_KEYWORD
+    | type=FILE_KEYWORD
     ;
 
 READ_KEYWORD: 'read' ;
@@ -49,6 +52,11 @@ INT_KEYWORD : 'int';
 FLOAT_KEYWORD : 'float';
 BOOL_KEYWORD: 'bool';
 STRING_KEYWORD: 'string';
+
+FOPEN_KEYWORD: 'fopen';
+FWRITE_KEYWORD: 'fwrite';
+
+FILE_KEYWORD: 'FILE';
 
 SEMI: ';';
 COMMA: ',';

@@ -3,6 +3,7 @@ package cz.shidori.pjp;
 import cz.shidori.pjp.utils.Type;
 import org.apache.commons.text.StringEscapeUtils;
 
+import java.io.*;
 import java.util.*;
 
 public class VirtualMachine {
@@ -59,7 +60,7 @@ public class VirtualMachine {
         return parts.toArray(new String[0]);
     }
 
-    public void process() {
+    public void process() throws IOException {
         int i = 0;
         Scanner scanner = new Scanner(System.in);
 
@@ -154,10 +155,31 @@ public class VirtualMachine {
                     i = labels.get(label);
                     continue;
                 }
+            } else if (parts[0].equals("open")) {
+                String name = (String) stack.pop();
+
+                File file = new File(name);
+                stack.push(file);
+            } else if (parts[0].equals("write")) {
+                int count = Integer.parseInt(parts[2]);
+                File file = (File) variables.get(parts[1]);
+                BufferedWriter bufferedWriter = new BufferedWriter(new FileWriter(file, true));
+
+                Stack<Object> values = new Stack<>();
+                for (int j = 0; j < count; j++) {
+                    values.push(stack.pop());
+                }
+                while (!values.isEmpty()) {
+                    bufferedWriter.append(values.pop().toString());
+                }
+                bufferedWriter.append('\n');
+                bufferedWriter.close();
             }
 
             ++i;
         }
+
+        return;
     }
 
     private void handleBinaryArithmeticOperators(String[] parts) {

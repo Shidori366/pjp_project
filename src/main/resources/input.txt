@@ -1,24 +1,13 @@
-if (3<4) write "condition was true";
-else write "condition was false";
+FILE f;
 
-if (true) {
-	write "inside";
-	write "second";
-	write "if";
-}
+fopen f "soubor.txt";
 
-int a,b;
+fwrite f 1, 2, 3, 4, "sndandsad";
+fwrite f "hello!";
+fwrite f "END!";
 
-while(a<10) {
- write "a=",a;
- a=a+1;
-}
+FILE f2;
 
-a=0;
+fopen f2 "dalsi.txt";
 
-read b;
-
-while(a<b) {
- write "a=",a,", b=",b;
- a=a+1;
-}
+fwrite f2 123;

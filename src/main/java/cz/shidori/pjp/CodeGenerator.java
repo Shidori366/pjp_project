@@ -44,8 +44,10 @@ public class CodeGenerator extends PjpLangBaseVisitor<String> {
                 stringBuilder.append("push F 0.0\n");
             } else if (type == Type.STRING) {
                 stringBuilder.append("push S \"\"\n");
-            } else {
+            } else if (type == Type.BOOL) {
                 stringBuilder.append("push B false\n");
+            } else {
+                return;
             }
 
             stringBuilder.append("save ").append(id.getSymbol().getText()).append("\n");
@@ -333,6 +335,31 @@ public class CodeGenerator extends PjpLangBaseVisitor<String> {
     @Override
     public String visitPrimitiveType(PjpLangParser.PrimitiveTypeContext ctx) {
         return "";
+    }
+
+    @Override
+    public String visitFopen(PjpLangParser.FopenContext ctx) {
+        StringBuilder stringBuilder = new StringBuilder();
+
+        stringBuilder.append("push S ").append(ctx.STRING().getText()).append('\n');
+        stringBuilder.append("open\n");
+        stringBuilder.append("save ").append(ctx.IDENTIFIER().getText()).append('\n');
+
+        return stringBuilder.toString();
+    }
+
+    @Override
+    public String visitFwrite(PjpLangParser.FwriteContext ctx) {
+        StringBuilder stringBuilder = new StringBuilder();
+
+        ctx.expr().forEach(e -> {
+            stringBuilder.append(visit(e));
+        });
+
+        stringBuilder.append("write ").append(ctx.IDENTIFIER().getText())
+                .append(" ").append(ctx.expr().size()).append('\n');
+
+        return stringBuilder.toString();
     }
 
     private int getNextLabel() {

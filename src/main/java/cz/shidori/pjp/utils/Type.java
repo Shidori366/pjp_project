@@ -5,6 +5,7 @@ public enum Type {
     FLOAT,
     BOOL,
     STRING,
+    FILE,
     ERROR,
     VOID
 }
